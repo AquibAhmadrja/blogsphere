@@ -1,9 +1,6 @@
 import React, {useEffect, useState} from 'react'
 import appwriteService from "../appwrite/config";
 import {Container, PostCard} from '../components'
-import { useSelector } from 'react-redux';
-
-const authStatus = useSelector((state) => state.auth.status);
 
 function Home() {
     const [posts, setPosts] = useState([])
