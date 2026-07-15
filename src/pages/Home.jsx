@@ -1,19 +1,32 @@
 import React, {useEffect, useState} from 'react'
+import { useSelector } from 'react-redux'
 import appwriteService from "../appwrite/config";
 import {Container, PostCard} from '../components'
 
 function Home() {
     const [posts, setPosts] = useState([])
+    const authStatus = useSelector((state) => state.auth.status)
 
     useEffect(() => {
+        if (!authStatus) {
+            setPosts([])
+            return
+        }
+
+        let isMounted = true
+
         appwriteService.getPosts().then((posts) => {
-            if (posts) {
-                setPosts(posts.documents)
+            if (isMounted && posts) {
+                setPosts(posts.documents ?? [])
             }
         })
-    }, [])
+
+        return () => {
+            isMounted = false
+        }
+    }, [authStatus])
   
-    if (posts.length === 0) {
+    if (!authStatus) {
         return (
             <div className="w-full py-8 mt-4 text-center">
                 <Container>
@@ -28,6 +41,23 @@ function Home() {
             </div>
         )
     }
+
+    if (posts.length === 0) {
+        return (
+            <div className="w-full py-8 mt-4 text-center">
+                <Container>
+                    <div className="flex flex-wrap">
+                        <div className="p-2 w-full">
+                            <h1 className="text-2xl font-bold hover:text-gray-500">
+                                No posts available yet.
+                            </h1>
+                        </div>
+                    </div>
+                </Container>
+            </div>
+        )
+    }
+
     return (
         <div className='w-full py-8'>
             <Container>

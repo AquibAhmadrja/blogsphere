@@ -10,8 +10,9 @@ const authSlice = createSlice({
     initialState,
     reducers: {
         login: (state, action) => {
-            state.status = true;
-            state.userData = action.payload.userData;
+            const userData = action.payload?.userData ?? action.payload ?? null;
+            state.status = Boolean(userData);
+            state.userData = userData;
         },
         logout: (state) => {
             state.status = false;
